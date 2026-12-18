@@ -1,6 +1,4 @@
-# subhan-cold
-Application for Subhan Cold Shop
-# Subhan Cold, version 1
+# Subhan Cold, version 2
 
 ## Setup (Windows)
 1. Install Node.js LTS (22 or newer) and PostgreSQL (note the password you choose for `postgres`).

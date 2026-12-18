@@ -1,0 +1,151 @@
+/* ---------- Theme tokens ---------- */
+:root{
+  --primary:#0b3d75; --primary-dark:#082c54; --primary-contrast:#fff;
+  --accent:#fde047; --accent-text:#4a3b00;
+  --bg:#eef2f7; --card:#fff; --text:#16222f; --muted:#5b6b7d; --border:#d7e0ea;
+  --stripe:#f6f9fc; --header-bg:var(--primary); --header-text:#fff;
+  --deal-bg:#fff8c5; --deal-border:#f0dd84;
+  --radius:10px; --radius-lg:14px;
+  --shadow-sm:0 1px 2px rgba(16,35,59,.06); --shadow:0 4px 16px rgba(16,35,59,.10);
+  --control-h:46px; --font-base:15px; --font-h1:1.7rem; --font-h2:1.2rem; --font-h3:1.02rem;
+  --gap:10px; --z-header:30; --z-calc:60; --cart-row-h:42px;
+}
+[data-theme="pepsi"]{
+  --primary:#0f3f91; --primary-dark:#0a2c69; --accent:#e4142d; --accent-text:#fff;
+  --bg:#eef2fb; --header-bg:linear-gradient(100deg,#0f3f91,#1555c0 55%,#e4142d 230%);
+  --deal-bg:#ffe4e8; --deal-border:#f6b7c0;
+}
+[data-theme="fizz"]{
+  --primary:#0092a8; --primary-dark:#00677a; --accent:#ff4f81; --accent-text:#fff;
+  --bg:#e8fbff; --header-bg:linear-gradient(100deg,#00c6b8,#0092e0);
+  --deal-bg:#d9fbf5; --deal-border:#8be4d6; --border:#cdebf0;
+}
+[data-theme="night"]{
+  --bg:#0f1720; --card:#1a2530; --text:#e7edf3; --muted:#9db0c2; --border:#2d3b4b; --stripe:#141d27;
+  --primary:#3fa7ff; --primary-dark:#1d7fd6; --primary-contrast:#071018;
+  --accent:#ffcf4d; --accent-text:#3a2900; --header-bg:#0a1c33; --header-text:#e7edf3;
+  --deal-bg:#20314a; --deal-border:#365a82;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4); --shadow:0 6px 20px rgba(0,0,0,.45);
+}
+[data-theme="compact"]{
+  --control-h:34px; --font-base:13.5px; --font-h1:1.35rem; --font-h2:1.02rem; --font-h3:.92rem;
+  --gap:6px; --radius:6px; --radius-lg:8px; --cart-row-h:34px;
+}
+
+/* ---------- Base ---------- */
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:var(--font-base);line-height:1.5}
+h1,h2,h3{font-weight:700;line-height:1.25;color:var(--text)}
+h1{font-size:var(--font-h1);margin:0 0 16px}
+h2{font-size:var(--font-h2);margin:28px 0 12px}
+h3{font-size:var(--font-h3);margin:10px 0 6px}
+p{margin:8px 0}
+a{color:inherit;text-decoration:none}
+
+/* ---------- Header ---------- */
+header{background:var(--header-bg);color:var(--header-text);padding:12px 24px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+  position:sticky;top:0;z-index:var(--z-header);box-shadow:var(--shadow)}
+header b{margin-right:auto;font-size:1.25rem;font-weight:800;letter-spacing:.2px}
+header a{padding:9px 14px;border-radius:8px;font-weight:600;font-size:.92rem;transition:background .15s}
+header a:hover{background:rgba(255,255,255,.18)}
+#theme{margin-left:6px;height:28px;width:auto;max-width:110px;padding:0 6px;font-size:.78rem;border-radius:6px;
+  background:rgba(255,255,255,.14);color:var(--header-text);border:1px solid rgba(255,255,255,.3)}
+#theme option{color:#111}
+
+/* ---------- Layout ---------- */
+main{padding:24px;max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.grow{flex:999 1 420px;min-width:0}
+.side{flex:1 1 320px;max-width:420px;background:var(--card);padding:18px;border-radius:var(--radius-lg);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:var(--gap)}
+.deals{flex:1 1 240px;max-width:300px;background:var(--card);padding:16px;border-radius:var(--radius-lg);box-shadow:var(--shadow)}
+.narrow{max-width:380px;margin:40px auto;background:var(--card);padding:24px;border-radius:var(--radius-lg);box-shadow:var(--shadow)}
+.wide{width:100%;overflow-x:auto}
+
+/* Only the cart's own item list scrolls, after about 3 items; the heading, subtotal and bill form below never scroll */
+#cart{max-height:calc(var(--cart-row-h) * 3 + 16px);overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius);padding:8px;background:var(--bg);flex-shrink:0}
+#cart:empty::after{content:"No items yet.";color:var(--muted);font-size:.9rem}
+.row{min-height:var(--cart-row-h);box-sizing:border-box}
+
+/* ---------- Controls ---------- */
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{padding:0 12px;height:var(--control-h);border:1px solid var(--border);border-radius:var(--radius);background:var(--card);width:100%;box-sizing:border-box}
+textarea{height:auto;padding:10px 12px;min-height:70px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+#search,.side input,.side select,.side textarea,.narrow input,#form input,#form textarea,.deal-form input{margin-bottom:var(--gap)}
+button{cursor:pointer;min-height:var(--control-h);padding:0 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);font-weight:600;transition:transform .05s,box-shadow .15s,background .15s}
+button:hover:not(:disabled){box-shadow:var(--shadow-sm)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--primary);color:var(--primary-contrast);border-color:var(--primary-dark)}
+.primary:hover:not(:disabled){background:var(--primary-dark)}
+label{display:block;font-size:.85rem;color:var(--muted);font-weight:600;margin-bottom:var(--gap)}
+label input,label select{margin-top:4px;font-weight:400;color:var(--text)}
+
+/* ---------- Product grid ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--gap)}
+.product{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;height:auto;min-height:84px;padding:12px}
+.product b{font-size:1.05rem;color:var(--primary)}
+.product small{color:#b42318;font-weight:700}
+[data-theme="night"] .product b{color:var(--primary)}
+
+/* ---------- Deals ---------- */
+.deal{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;margin-bottom:10px;
+  background:var(--deal-bg);border-color:var(--deal-border)}
+.deal b.name{font-size:1rem}
+.deal .items{color:var(--muted);font-size:.85rem;font-weight:400}
+.deal s{color:var(--muted)}
+.deal .now{font-weight:800;color:var(--accent-text);background:var(--accent);padding:2px 8px;border-radius:999px}
+
+/* ---------- Cart lines ---------- */
+.row{display:flex;gap:8px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:none}
+.row span{flex:1;font-size:.95rem}
+.row button{min-height:32px;height:32px;width:32px;padding:0;font-weight:800}
+
+/* ---------- Tables ----------
+   table-layout:fixed keeps every column the same width on every row, so a long product
+   name can never push that row's input or button out of line with the rows above and below;
+   the table scrolls sideways (.wide) instead of distorting. */
+table{width:100%;min-width:760px;table-layout:fixed;border-collapse:collapse;background:var(--card);border-radius:var(--radius-lg);overflow:hidden}
+.wide table{box-shadow:var(--shadow-sm)}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);font-size:.92rem;overflow:hidden;vertical-align:middle}
+tr:first-child td,tr:first-child th{font-weight:700;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;background:var(--stripe)}
+tbody tr:nth-child(even){background:var(--stripe)}
+td input{width:100%;min-width:0;height:38px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+/* ---------- Badges ---------- */
+.badge{display:inline-block;padding:4px 11px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.badge-new{background:#fef3c7;color:#92400e}
+.badge-done{background:#dcfce7;color:#166534}
+.badge-cancelled{background:#fee2e2;color:#991b1b}
+.badge-low{background:#ffedd5;color:#9a3412}
+.badge-out{background:#fee2e2;color:#991b1b}
+
+/* ---------- Calculator ---------- */
+#calc-toggle{position:fixed;right:18px;bottom:18px;z-index:var(--z-calc);background:var(--primary);color:var(--primary-contrast);
+  border-radius:999px;box-shadow:var(--shadow);padding:0 20px}
+#calc{position:fixed;right:18px;bottom:74px;z-index:var(--z-calc);width:230px;background:var(--card);padding:12px;
+  border-radius:var(--radius-lg);box-shadow:0 10px 32px rgba(0,0,0,.28);border:1px solid var(--border)}
+#calc[hidden]{display:none}
+#calc input{width:100%;margin-bottom:8px;text-align:right;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.keys button{padding:0;min-height:38px;height:38px}
+
+/* ---------- Misc ---------- */
+#message:not(:empty){background:var(--stripe);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;font-weight:600}
+
+/* ---------- Slip (print) ---------- */
+#slip{display:none}
+@media print{
+  @page{margin:0}
+  body>:not(#slip){display:none!important}
+  body{background:#fff;color:#000}
+  #slip{display:block;width:72mm;padding:4mm;font:12px monospace}
+  #slip h2,#slip h3{text-align:center}
+  #slip p{display:flex;justify-content:space-between;gap:8px}
+}
+
+@media (max-width:720px){
+  main{padding:14px}
+  .side{position:static;max-width:100%}
+  header{padding:10px 14px}
+}

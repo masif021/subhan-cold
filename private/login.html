@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subhan Cold: Login</title><link rel="stylesheet" href="/style.css">
+<header><b>Subhan Cold</b></header>
+<script src="/common.js"></script>
+<main><div class="narrow"><h1>Log in</h1>
+<form id="login"><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password" required><button class="primary">Log in</button></form>
+<h2>New customer? Register</h2>
+<form id="register"><input name="name" placeholder="Name" required><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password (8+ characters)" minlength="8" required><button>Create account</button></form>
+<p id="message" role="status"></p></div></main>
+<script>
+for (const id of ['login', 'register']) $(id).onsubmit = async e => {
+  e.preventDefault();
+  const r = await api('/api/' + id, Object.fromEntries(new FormData(e.target)));
+  location = r.role === 'admin' ? '/admin' : '/';
+};
+</script>

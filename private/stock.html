@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subhan Cold: Stock report</title><link rel="stylesheet" href="/style.css">
+<header><b>Subhan Cold</b></header>
+<script src="/common.js"></script>
+<main><h1 class="wide">Stock report</h1>
+<p id="message" role="status" class="wide"></p><h3 id="total" class="wide"></h3>
+<div class="wide"><table id="stock"></table></div></main>
+<script>
+const LOW = 10;
+api('/api/admin/stock').then(list => {
+  say(list.length ? '' : 'No products yet.');
+  const costValue = p => p.stock * p.cost_price, saleValue = p => p.stock * p.price;
+  $('total').textContent = `Stock on hand worth Rs ${list.reduce((s, p) => s + costValue(p), 0)} at purchase cost, ` +
+    `Rs ${list.reduce((s, p) => s + saleValue(p), 0)} at selling price.`;
+  $('stock').replaceChildren(row('Product', 'Brand', 'Category', 'Stock', 'Purchase cost (Rs)', 'Selling price (Rs)', 'Stock value at cost', 'Stock value at selling price', 'Status'),
+    ...list.map(p => row(p.name, p.brand || '', p.category || '', p.stock, p.cost_price, p.price, costValue(p), saleValue(p), p.stock === 0 ? badge('Out of stock', 'out') : p.stock < LOW ? badge('Low stock', 'low') : '')));
+});
+</script>

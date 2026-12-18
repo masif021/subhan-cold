@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subhan Cold: Orders and sales</title><link rel="stylesheet" href="/style.css">
+<header><b>Subhan Cold</b></header>
+<script src="/common.js"></script>
+<main><h1 class="wide">Orders and sales</h1><p id="message" role="status" class="wide"></p>
+<div class="wide"><table id="orders"></table></div></main>
+<script>
+async function orders() {
+  const set = (id, status) => async () => { await api('/api/admin/orders/' + id, { status }); say('Saved'); orders(); };
+  $('orders').replaceChildren(row('Slip', 'Placed', 'Customer', 'Items', 'Total', 'Status', 'Balance', ''),
+    ...(await api('/api/admin/orders')).map(o => row('#' + o.id, new Date(o.created_at).toLocaleString(),
+    o.type === 'counter' ? 'Counter sale' : `${o.name}, ${o.phone}, ${o.address}${o.user_id ? '' : ' (guest)'}`, linesText(o), 'Rs ' + o.total,
+    o.status === 'new' ? [button('Delivered', set(o.id, 'done')), button('Cancel', set(o.id, 'cancelled'))] : badge({ done: 'Delivered', cancelled: 'Cancelled' }[o.status], o.status),
+    `Paid ${o.paid ?? 0}, remaining ${o.total - (o.paid ?? 0)}`,
+    [button('Print slip', () => printSlip(o)), ...(o.status === 'done' && o.paid < o.total ? [button('Receive payment', async () => {
+      const amount = prompt('Amount received (Rs)', o.total - o.paid);
+      if (amount) { await api('/api/admin/payments/' + o.id, { amount }); orders(); }
+    })] : [])])));
+}
+orders(); setInterval(orders, 15000);
+</script>

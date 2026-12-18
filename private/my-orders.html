@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subhan Cold: My orders</title><link rel="stylesheet" href="/style.css">
+<header><b>Subhan Cold</b></header>
+<script src="/common.js"></script>
+<main><h1 class="wide">My orders</h1><p id="message" role="status" class="wide"></p><div class="wide"><table id="orders"></table></div></main>
+<script>
+api('/api/my-orders').then(list => {
+  if (!list.length) say('No orders yet.');
+  const LABEL = { new: 'Pending', done: 'Delivered', cancelled: 'Cancelled' };
+  $('orders').replaceChildren(...list.map(o => row('#' + o.id, new Date(o.created_at).toLocaleString(), linesText(o), 'Rs ' + o.total,
+    badge(LABEL[o.status], o.status))));
+});
+</script>

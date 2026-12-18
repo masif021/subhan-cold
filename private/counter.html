@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subhan Cold: Counter</title><link rel="stylesheet" href="/style.css">
+<header><b>Subhan Cold</b></header>
+<script src="/common.js"></script>
+<main><aside class="deals"><h2>Deals</h2><div id="deals"></div></aside><section class="grow"><input id="search" placeholder="Search products" aria-label="Search products"><div id="products" class="grid"></div></section>
+<aside class="side"><h2>Current sale</h2><div id="cart"></div><h3 id="total"></h3>
+<form id="bill">
+<label>Tax (Rs)<input name="tax" type="number" min="0" step="any"></label><label>Delivery charge (Rs)<input name="delivery" type="number" min="0" step="any"></label>
+<label>Discount<input name="discount" type="number" min="0" step="any"></label><label>Discount type<select name="discountType"><option value="fixed">Fixed (Rs)</option><option value="percent">Percent (%)</option></select></label>
+<h3 id="grand"></h3><label>Paid amount (blank = paid in full)<input name="paid" type="number" min="0" step="any"></label><p id="balance"></p>
+<label>Customer name (required if balance)<input name="name"></label><label>Phone<input name="phone" type="tel"></label>
+<button class="primary">Complete sale</button></form><button id="reprint" disabled>Print last slip</button><p id="message" role="status"></p></aside></main>
+<script src="/cart.js"></script>
+<script>
+const bill = () => Object.fromEntries(new FormData($('bill')));
+window.updateBill = () => {
+  const b = bill(), sum = subtotal(), round = v => Math.round(v * 100) / 100;
+  const discount = b.discountType === 'percent' ? round(sum * Number(b.discount) / 100) : Number(b.discount);
+  const total = round(sum + Number(b.tax) + Number(b.delivery) - discount);
+  const paid = b.paid === '' ? total : Number(b.paid);
+  $('grand').textContent = `Total: Rs ${total} (discount Rs ${discount})`;
+  $('balance').textContent = paid > total ? `Change to return: Rs ${round(paid - total)}` : `Remaining: Rs ${round(total - paid)}`;
+};
+$('bill').oninput = updateBill;
+$('bill').onsubmit = e => { e.preventDefault(); submit('/api/admin/sales', bill(), o => {
+  $('bill').reset();
+  $('reprint').disabled = false;
+  $('reprint').onclick = () => printSlip(o);
+  setTimeout(() => printSlip(o), 100);
+  return `Sale #${o.id} saved: Rs ${o.total}`;
+}); };</script>

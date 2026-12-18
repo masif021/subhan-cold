@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subhan Cold: Sales report</title><link rel="stylesheet" href="/style.css">
+<header><b>Subhan Cold</b></header>
+<script src="/common.js"></script>
+<main><h1 class="wide">Sales report</h1>
+<form id="form" class="wide">From <input type="date" name="from" required> To <input type="date" name="to" required>
+<button class="primary">Show</button> <button type="button" id="csv">Download CSV</button> <button type="button" onclick="document.getElementById('slip')?.remove(); print()">Print report</button></form>
+<p id="message" role="status" class="wide"></p><h3 id="total" class="wide"></h3>
+<h2 class="wide">Income and expense, by date</h2><div class="wide"><table id="finance"></table></div>
+<h2 class="wide">Each sale</h2><div class="wide"><table id="sales"></table></div>
+<h2 class="wide">By date</h2><div class="wide"><table id="days"></table></div>
+<h2 class="wide">Products sold</h2><div class="wide"><table id="items"></table></div></main>
+<script>
+let data = { items: [] };
+const HEAD = ['Date', 'Product', 'Brand', 'Category', 'Quantity', 'Amount (Rs)'];
+const cells = i => [i.day, i.name, i.brand || '', i.category || '', i.qty, i.amount];
+async function show() {
+  data = await api('/api/admin/report?' + new URLSearchParams(new FormData($('form'))));
+  say(data.days.length ? '' : 'No sales in these dates.');
+  const sum = key => data.days.reduce((s, d) => s + Number(d[key]), 0);
+  $('total').textContent = `Sales (income before purchase cost): Rs ${sum('amount')}. Purchase cost of goods sold (expense): Rs ${sum('expense')}. ` +
+    `Profit: Rs ${sum('income')}, from ${sum('sales')} sales.`;
+  const KEYS = ['subtotal', 'tax', 'delivery', 'discount', 'amount', 'paid', 'remaining'];
+  const TITLES = ['Subtotal', 'Tax', 'Delivery', 'Discount', 'Total', 'Paid', 'Remaining'];
+  $('finance').replaceChildren(row('Date', 'Sales income', 'Purchase expense', 'Profit'),
+    ...data.days.map(d => row(d.day, d.amount, d.expense, d.income)));
+  $('days').replaceChildren(row('Date', 'Sales', ...TITLES), ...data.days.map(d => row(d.day, d.sales, ...KEYS.map(k => d[k]))));
+  $('sales').replaceChildren(row('Slip', 'Date', 'Customer', ...TITLES, 'Expense', 'Profit'), ...data.orders.map(o => row('#' + o.id, o.day, o.name || '', ...KEYS.map(k => o[k]), o.expense, o.income)));
+  $('items').replaceChildren(row(...HEAD), ...data.items.map(i => row(...cells(i))));
+}
+$('form').onsubmit = e => { e.preventDefault(); show(); };
+$('csv').onclick = () => {
+  const quote = v => { let s = String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replaceAll('"', '""') + '"'; };
+  const text = [HEAD, ...data.items.map(cells)].map(r => r.map(quote).join(',')).join('\r\n');
+  Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/csv' })), download: 'sales-report.csv' }).click();
+};
+const today = new Date().toLocaleDateString('en-CA');
+$('form').elements.from.value = today.slice(0, 8) + '01';
+$('form').elements.to.value = today;
+show();
+</script>

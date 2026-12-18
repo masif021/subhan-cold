@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subhan Cold: Backup</title><link rel="stylesheet" href="/style.css">
+<header><b>Subhan Cold</b></header>
+<script src="/common.js"></script>
+<main><h1 class="wide">Database backup and restore</h1><p class="wide">Stored in: <b id="where"></b></p>
+<p class="wide"><button class="primary" id="make">Back up now</button></p><p id="message" role="status" class="wide"></p><div class="wide"><table id="files"></table></div></main>
+<script>
+async function show() {
+  const { where, files } = await api('/api/admin/backups');
+  $('where').textContent = where;
+  $('files').replaceChildren(...files.map(name => row(name, button('Restore', async () => {
+    const confirm = prompt('This replaces ALL current data and logs everyone out. Type RESTORE to continue.');
+    if (!confirm) return;
+    say('Restoring…');
+    const r = await api('/api/admin/restore', { name, confirm });
+    alert('Restored. Previous data was saved as ' + r.safety); location = '/login';
+  }))));
+}
+$('make').onclick = async () => { say('Backing up…'); const r = await api('/api/admin/backups', {}); say('Created ' + r.name); show(); };
+show();
+</script>

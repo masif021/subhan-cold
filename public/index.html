@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subhan Cold: Order online</title><link rel="stylesheet" href="/style.css">
+<header><b>Subhan Cold</b></header>
+<script src="/common.js"></script>
+<main><aside class="deals"><h2>Deals</h2><div id="deals"></div></aside><section class="grow"><input id="search" placeholder="Search products" aria-label="Search products"><div id="products" class="grid"></div></section>
+<aside class="side"><h2>Your order</h2><div id="cart"></div><h3 id="total"></h3>
+<form id="form"><input name="name" placeholder="Name" required><input name="phone" type="tel" placeholder="Phone" required><textarea name="address" placeholder="Delivery address" required></textarea>
+<button class="primary">Place order (cash on delivery)</button></form><p id="message" role="status"></p><p id="hint">Ordering as a guest. Log in to keep your order history.</p></aside></main>
+<script src="/cart.js"></script>
+<script>
+me.then(async u => {
+  if (!u) return;
+  $('hint').textContent = '';
+  const last = (await api('/api/my-orders'))[0]; // newest first
+  const values = { name: last?.name || u.name, phone: last?.phone, address: last?.address };
+  for (const [key, value] of Object.entries(values)) {
+    const field = $('form').elements[key];
+    if (value && !field.value) field.value = value;
+  }
+});
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  await submit('/api/orders', Object.fromEntries(new FormData(e.target)), o => `Thank you. Order #${o.id}, Rs ${o.total}. We will call you.`);
+};
+</script>

@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subhan Cold: Products and deals</title><link rel="stylesheet" href="/style.css">
+<header><b>Subhan Cold</b></header>
+<script src="/common.js"></script>
+<main><p id="message" role="status" class="wide"></p>
+<h1 class="wide">Products and deals</h1>
+<h2 class="wide">Products</h2>
+<p class="wide"><button class="primary" id="saveAll">Save all changes</button> <span style="color:var(--muted)">Edit any field below, then click once to save everything.</span></p>
+<div class="wide"><table id="list"></table></div>
+<h2 class="wide">Deals</h2><form id="deal" class="wide"><input name="name" placeholder="Deal name" required>
+<input name="price" type="number" min="1" step="any" placeholder="Deal price (Rs)" required> <b id="cost"></b>
+<p>Set the quantity of each product in the deal (blank = not included).</p><div id="picks" class="grid"></div><p><button class="primary">Save deal</button> <button type="reset">Clear</button></p></form>
+<div class="wide"><table id="deals"></table></div></main>
+<script>
+const FIELDS = [['name','Name','text'],['brand','Brand','text'],['category','Category','text'],['barcode','Barcode','text'],['cost_price','Purchase cost (Rs)','number'],['price','Selling price (Rs)','number'],['stock','Stock','number']];
+function productRow(p) {
+  const inputs = FIELDS.map(([key, label, type]) => Object.assign(document.createElement('input'), { name: key, type, value: p[key] ?? '', placeholder: label, ariaLabel: label }));
+  const action = p.id ? '' : button('Add new product', async () => {
+    const body = Object.fromEntries(inputs.map(i => [i.name, i.type === 'number' ? Number(i.value) : i.value]));
+    await api('/api/admin/products', { ...body, id: p.id }); say('Added'); products();
+  });
+  const tr = row(...inputs, action);
+  if (p.id) tr.dataset.id = p.id;
+  return tr;
+}
+async function products() { $('list').replaceChildren(row(...FIELDS.map(f => f[1]), ''), productRow({}), ...(await api('/api/products')).map(productRow)); }
+$('saveAll').onclick = async () => {
+  const items = [...$('list').querySelectorAll('tr[data-id]')].map(tr => {
+    const inputs = [...tr.querySelectorAll('input')];
+    return Object.fromEntries([['id', Number(tr.dataset.id)], ...inputs.map(i => [i.name, i.type === 'number' ? Number(i.value) : i.value])]);
+  });
+  if (!items.length) return say('No products to save yet');
+  await api('/api/admin/products/batch', { products: items }); say(`Saved ${items.length} products`); products();
+};
+let dealId = null, catalog = [];
+const picks = () => [...$('picks').querySelectorAll('input')];
+function cost() { $('cost').textContent = 'Total cost at normal prices: Rs ' + picks().reduce((s, i) => s + Number(i.value) * i.dataset.price, 0); }
+function dealLines(items) { return el('div', ...items.map(i => el('div', `${i.qty} × ${i.name}`))); }
+async function dealsList() {
+  catalog = await api('/api/products');
+  $('picks').replaceChildren(...catalog.map(p => {
+    const input = Object.assign(document.createElement('input'), { type: 'number', min: 0, step: 1 });
+    input.dataset.id = p.id; input.dataset.price = p.price;
+    return el('label', `${p.name} (Rs ${p.price})`, input);
+  }));
+  const list = await api('/api/deals');
+  $('deals').replaceChildren(row('Deal', 'Products', 'Total cost', 'Deal price', ''), ...list.map(d => row(d.name, dealLines(d.items),
+    d.items.reduce((s, i) => s + i.price * i.qty, 0), d.price, [button('Edit', () => {
+      dealId = d.id; $('deal').elements.name.value = d.name; $('deal').elements.price.value = d.price;
+      for (const i of picks()) i.value = d.items.find(x => x.id === Number(i.dataset.id))?.qty ?? '';
+      cost(); $('deal').scrollIntoView();
+    }), button('Delete', async () => { await api(`/api/admin/deals/${d.id}/delete`, {}); say('Deleted'); dealsList(); })])));
+  cost();
+}
+$('deal').oninput = cost;
+$('deal').onreset = () => { dealId = null; setTimeout(cost); };
+$('deal').onsubmit = async e => {
+  e.preventDefault();
+  const f = $('deal').elements;
+  await api('/api/admin/deals', { id: dealId, name: f.name.value, price: Number(f.price.value),
+    items: picks().filter(i => Number(i.value) > 0).map(i => ({ id: Number(i.dataset.id), qty: Number(i.value) })) });
+  $('deal').reset(); say('Deal saved'); dealsList();
+};
+dealsList(); products();
+</script>
